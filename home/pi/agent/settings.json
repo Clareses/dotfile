@@ -1,5 +1,5 @@
 {
-  "lastChangelogVersion": "1.5.0",
+  "lastChangelogVersion": "1.6.0",
   "theme": "ayu-mirage",
   "defaultProvider": "opencode-go",
   "defaultModel": "deepseek-v4.1-flash",
@@ -25,11 +25,10 @@
     "npm:pi-input-history",
     "npm:pi-fff",
     "npm:@dietrichgebert/ponytail",
-    "packages/pi-tidy-local"
+    "packages/pi-tidy-local",
+    "npm:pi-tps-status"
   ],
   "extensions": [
-    "+extensions/browser-zen/index.ts",
-    "+extensions/web-fetch/index.ts",
     "+extensions/web-access-toggle.ts",
     "-builtin:llama.cpp",
     "-builtin:mcp"
@@ -46,7 +45,7 @@
     "yun/gpt-6-sol": "high",
     "yun/gpt-6.1-sol": "high"
   },
-  "hideThinkingBlock": true,
+  "hideThinkingBlock": false,
   "treeFilterMode": "no-tools",
   "doubleEscapeAction": "none",
   "tuiMode": "regular",

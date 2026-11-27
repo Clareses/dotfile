@@ -43,12 +43,16 @@ pane with `tmux send-keys` so they see every command and its output.
 ## Driving the pane
 
 ```bash
-# the ssh'd hasee pane
-tmux list-panes -a -F '#{session_name} #{window_index}.#{pane_index} #{pane_id} #{pane_current_command} #{pane_title}'
-tmux send-keys -t %32 C-u          # ALWAYS first: clears leftover half-typed input
-tmux send-keys -t %32 'lpstat -o' Enter
+# find the ssh pane EVERY time — pane ids are not stable (tmux server restarts,
+# sessions get recreated: a %32 the user refers to as "the right pane" can become
+# %3 then %4 between two of your replies). Never reuse a remembered id blindly.
+tmux list-panes -a -F '#{session_name}.#{window_index}.#{pane_index} #{pane_id} #{pane_current_command} #{pane_title}'
+#   → pick the one with cmd=ssh (right pane), confirm it is really hasee:
+tmux send-keys -t %4 C-u; tmux send-keys -t %4 'hostname; pwd' Enter
+tmux capture-pane -p -J -t %4 -S -6 | grep -v '^$' | tail -4     # expect 'hasee'
+tmux send-keys -t %4 'lpstat -o' Enter
 sleep 3
-tmux capture-pane -p -J -t %32 -S -25 | grep -v '^$' | tail -12
+tmux capture-pane -p -J -t %4 -S -25 | grep -v '^$' | tail -12
 ```
 
 - `C-u` before every `send-keys`. A stray partial command in the line buffer silently
@@ -123,6 +127,16 @@ lpstat -p                     # verify: 'disabled ... Paused'
 Then say: software side is cut. Paper still coming out = the printer's own buffer —
 press ✕ on the panel or power-cycle. Re-enable afterwards with
 `cupsenable HP_LaserJet_Pro_M329`.
+
+Verified counter deltas (letter-size paper, `-n 1`):
+
+| file | expected | counter delta |
+|---|---|---|
+| 10．《发展对象政审专用函》模板.pdf, 2 pp | 2 | +2 ✅ |
+| 同上 docx 转出的 1 页版 | 1 | +1 ✅ |
+| HermesKV 论文 13 pp | 13 | +13 ✅ |
+
+So `-n 1` + correct page count is trustworthy — that is the acceptance test.
 
 ## `-n` is squared on this queue — never use it for N>1
 
