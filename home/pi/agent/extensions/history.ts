@@ -113,6 +113,57 @@ async function jumpToSnippet(pi: ExtensionAPI, pane: string, snippet: string): P
 }
 
 /**
+ * Put copy-mode on `index` (0-based, counted from the oldest line of the pane's
+ * scrollback, exactly like `capture-pane -S -`).
+ *
+ * We deliberately do NOT use copy-mode's text search here: tmux 3.8 fails to
+ * find wide (CJK) characters on lines whose cells carry a 24-bit background
+ * colour (which is exactly how pi renders user messages), so the search came
+ * back empty and the view stayed at the top of the scrollback. Counting lines
+ * is colour-independent.
+ */
+async function jumpToLine(pi: ExtensionAPI, pane: string, index: number): Promise<void> {
+	await pi.exec("tmux", ["copy-mode", "-t", pane]);
+	await pi.exec("tmux", ["send-keys", "-t", pane, "-X", "history-top"]);
+	if (index > 0) {
+		await pi.exec("tmux", ["send-keys", "-t", pane, "-X", "-N", String(index), "cursor-down"]);
+	}
+	await pi.exec("tmux", ["send-keys", "-t", pane, "-X", "scroll-middle"]);
+}
+
+/** Text of the line the copy-mode cursor sits on, or null if unavailable. */
+async function cursorLine(pi: ExtensionAPI, pane: string): Promise<string | null> {
+	try {
+		const r = await pi.exec("tmux", ["display", "-p", "-t", pane, "-F", "#{copy_cursor_line}"], {
+			timeout: 2000,
+		});
+		return r.code === 0 ? r.stdout.replace(/\r?\n$/, "") : null;
+	} catch {
+		return null;
+	}
+}
+
+/**
+ * First line of the scrollback that looks like the rendered message: an exact
+ * `startsWith` match after stripping the transcript gutter (`│ `) is preferred
+ * over a hit inside unrelated output (tool results, quotes), which may contain
+ * the same text earlier.
+ */
+function locateInScrollback(lines: string[], snippets: string[]): { index: number; snippet: string } | null {
+	for (const snippet of snippets) {
+		let loose = -1;
+		for (let i = 0; i < lines.length; i++) {
+			const line = lines[i];
+			if (!line.includes(snippet)) continue;
+			if (loose < 0) loose = i;
+			if (line.replace(/^[│|]?\s*/, "").startsWith(snippet)) return { index: i, snippet };
+		}
+		if (loose >= 0) return { index: loose, snippet };
+	}
+	return null;
+}
+
+/**
  * After we auto-enter copy-mode on the hist pane, close the pane as soon as the
  * user leaves copy-mode (Enter or q) — so a single keypress returns to pi,
  * instead of the first Enter only leaving copy-mode and a second one closing
@@ -642,11 +693,21 @@ export default function (pi: ExtensionAPI) {
 		// ---- A: only jump if the snippet is really in the current scrollback ----
 		if (!compacted && snippets.length > 0) {
 			const captured = await captureScrollback(pi, pane);
-			const snippet = snippets.find((s) => captured.includes(s));
-			if (snippet) {
+			const hit = locateInScrollback(captured.split("\n"), snippets);
+			if (hit) {
 				try {
-					await jumpToSnippet(pi, pane, snippet);
-					ctx.ui.notify(`Jumped to [${role}] ${oneLine(text, 40)}`, "info");
+					await jumpToLine(pi, pane, hit.index);
+					const landed = await cursorLine(pi, pane);
+					// Never claim a jump we cannot see: say so instead of faking success.
+					const proof = hit.snippet.slice(0, Math.min(8, hit.snippet.length));
+					if (landed !== null && landed.includes(proof)) {
+						ctx.ui.notify(`Jumped to [${role}] ${oneLine(text, 40)}`, "info");
+					} else {
+						ctx.ui.notify(
+							`Jumped to line ${hit.index + 1}, but could not confirm the message is there`,
+							"warning",
+						);
+					}
 				} catch (error) {
 					ctx.ui.notify(
 						`tmux jump failed: ${error instanceof Error ? error.message : String(error)}`,

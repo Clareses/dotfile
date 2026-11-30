@@ -45,7 +45,7 @@
     "yun/gpt-6-sol": "high",
     "yun/gpt-6.1-sol": "high"
   },
-  "hideThinkingBlock": false,
+  "hideThinkingBlock": true,
   "treeFilterMode": "no-tools",
   "doubleEscapeAction": "none",
   "tuiMode": "regular",
