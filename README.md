@@ -3,7 +3,7 @@
 个人 dotfiles：把以下软件的配置集中到这里，用软链接部署回原位。
 
 - WM/桌面：hyprland、waybar、i3、quickshell
-- 终端：tmux、fish
+- 终端：kitty、tmux、fish
 - 编辑器：neovim
 - AI：pi（`~/.pi/agent` 的配置部分）
 
@@ -32,7 +32,7 @@ dotfile/
 
 可用 target 由 `links.manifest` 第 4 列声明，例如：
 `hypr`、`waybar`、`i3`、`quickshell`、`fcitx5`、`mako`、`swaync`、
-`tmux`、`fish`、`nvim`、`pi`，外加 `all`。
+`kitty`、`tmux`、`fish`、`nvim`、`pi`，外加 `all`。
 
 > ponytail（pi 的扩展）默认模式在 `config/ponytail/config.json`（→ `~/.config/ponytail/config.json`），
 > 归 `pi` target。该文件缺失时 ponytail 会回落到 `full`，所以换机器一定要带上它。
@@ -51,6 +51,8 @@ dotfile/
 
 - **不纳入**：密钥（`~/.pi/agent/auth.json`）、会话（`sessions/`）、缓存、`node_modules`、浏览器 profile、fish 的 `fish_variables`。见 `.gitignore`。
 - **nvim / fish** 用逐项链接，运行时目录（`.metals`、`.scala-build`、`.bsp`）和 `fish_variables` 留在本地。
+- **kitty** 用 `mirror`：只链接 `kitty.conf`、`theme.conf`、`dark-theme.auto.conf`、`vi-mode.lua`；
+  `kitty-themes/`（第三方主题克隆）和 matugen 生成的 `colors-matugen.conf` 留在本地。
 - **ML4W**：hypr/waybar/quickshell 已从 ML4W 接管；`~/.config/ml4w*` 仍归 ML4W，不在本仓库。
 - **可移植**：用户相关路径统一用 `$HOME`/`~/`（fish/hypr/shell/lua 内嵌命令均已适配），任意用户 clone 到自己的 `~/.config/dotfile` 后 `./install.sh` 即可部署；显示器名、壁纸/截图目录等仍需按本机调整。
 - **密钥**：API key 等放 `config/fish/conf.d/secrets.fish`（已 gitignore），不要写进受版本控制的文件。

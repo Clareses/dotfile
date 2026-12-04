@@ -27,6 +27,8 @@ linkfile config/fish/config.fish     ~/.config/fish/config.fish     fish
 linkdir  config/fish/conf.d          ~/.config/fish/conf.d          fish
 linkdir  config/fish/functions       ~/.config/fish/functions       fish
 linkdir  config/fish/completions     ~/.config/fish/completions     fish
+# kitty 用 mirror：保留 kitty-themes 克隆与 matugen 生成的 colors-matugen.conf
+mirror   config/kitty                ~/.config/kitty                kitty
 
 # ---- nvim (逐项链接: .metals/.scala-build/.bsp 等运行时留在本地) ----
 linkfile config/nvim/init.lua        ~/.config/nvim/init.lua        nvim

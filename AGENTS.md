@@ -34,6 +34,7 @@
 | `config/quickshell/` | QML shell：主题、顶栏/侧栏模块、自绘托盘菜单 |
 | `config/hypr/` | 合成器配置、锁屏 / 人脸（howdy）脚本——**安全敏感** |
 | `config/nvim/` | lazy.nvim 配置（`lua/config`、`lua/plugins`） |
+| `config/kitty/` | 终端 kitty（mirror：主题克隆与 matugen 配色留在本地） |
 | `home/pi/agent/` | pi 的配置 / 扩展 / skills——改动需与 `links.manifest` 同步 |
 
 ## 可移植性

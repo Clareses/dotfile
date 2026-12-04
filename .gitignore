@@ -24,6 +24,8 @@ config/nvim/.bsp/
 config/hypr/colors.conf
 config/hypr/colors.lua
 config/waybar/colors.css
+config/kitty/colors-matugen.conf
+config/kitty/kitty-themes/
 
 # ---- 安装脚本自己的备份 ----
 _backup/
