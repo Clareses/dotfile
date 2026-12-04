@@ -5,6 +5,8 @@
   "defaultModel": "deepseek-v4.1-flash",
   "packages": [
     "npm:pi-vimmode",
+    "packages/pi-fff-vim-bridge",
+    "packages/pi-tab-next",
     "npm:pi-ayu-themes",
     {
       "source": "https://github.com/nicobailon/pi-web-access.git",
@@ -26,12 +28,12 @@
     "npm:pi-fff",
     "npm:@dietrichgebert/ponytail",
     "packages/pi-tidy-local",
-    "npm:pi-tps-status"
+    "npm:pi-tps-status",
+    "npm:@amaster.ai/pi-image-gen"
   ],
   "extensions": [
     "+extensions/web-access-toggle.ts",
-    "-builtin:llama.cpp",
-    "-builtin:mcp"
+    "-builtin:llama.cpp"
   ],
   "defaultThinkingLevel": "low",
   "modelThinkingLevels": {
@@ -43,7 +45,9 @@
     "yun/gpt-5.6-terra": "high",
     "yun/gpt-6-astra": "high",
     "yun/gpt-6-sol": "high",
-    "yun/gpt-6.1-sol": "high"
+    "yun/gpt-6.1-sol": "high",
+    "yun/gpt-6.2-sol": "high",
+    "yun/gpt-6.2-astra": "high"
   },
   "hideThinkingBlock": true,
   "treeFilterMode": "no-tools",
@@ -68,6 +72,16 @@
     "groupOpen": true
   },
   "editorPaddingX": 1,
+  "pi-image-gen": {
+    "defaultModel": "gpt-image-2.5-flare",
+    "outputDir": ".pi/images",
+    "providers": {
+      "openai": {
+        "baseUrl": "https://drc.totokens.cc/v1",
+        "apiKey": "${PI_IMAGE_GEN_KEY}"
+      }
+    }
+  },
   "extensionChangelogVersions": {
     "{\"source\":\"https://github.com/nicobailon/pi-web-access.git\",\"scope\":\"user\"}": "0.45.0"
   }
