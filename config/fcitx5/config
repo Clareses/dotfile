@@ -7,6 +7,8 @@ TriggerKeys=
 ActivateKeys=
 # Deactivate Input Method
 DeactivateKeys=
+# Consume redundant Activate/Deactivate key
+# ConsumeRedundantActivateKeys=False
 # Enumerate Input Method Backward
 # EnumerateBackwardKeys=
 # Skip first input method while enumerating
